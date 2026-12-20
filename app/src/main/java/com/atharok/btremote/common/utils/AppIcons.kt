@@ -3,7 +3,6 @@ package com.atharok.btremote.common.utils
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.Backspace
-import androidx.compose.material.icons.automirrored.rounded.BluetoothSearching
 import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
@@ -19,8 +18,9 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
-import androidx.compose.material.icons.rounded.Bluetooth
-import androidx.compose.material.icons.rounded.BluetoothDisabled
+import androidx.compose.material.icons.rounded.Wifi
+import androidx.compose.material.icons.rounded.WifiFind
+import androidx.compose.material.icons.rounded.WifiOff
 import androidx.compose.material.icons.rounded.BrightnessHigh
 import androidx.compose.material.icons.rounded.BrightnessLow
 import androidx.compose.material.icons.rounded.Circle
@@ -130,9 +130,9 @@ object AppIcons {
 
     // ---- Bluetooth ----
 
-    val Bluetooth get() = Icons.Rounded.Bluetooth
-    val BluetoothDisabled get() = Icons.Rounded.BluetoothDisabled
-    val BluetoothPairing get() = Icons.AutoMirrored.Rounded.BluetoothSearching
+    val Bluetooth get() = Icons.Rounded.Wifi
+    val BluetoothDisabled get() = Icons.Rounded.WifiOff
+    val BluetoothPairing get() = Icons.Rounded.WifiFind
     val BluetoothUnpair get() = Icons.Rounded.Delete
     val EnabledAutoConnect get() = Icons.Rounded.Link
 
