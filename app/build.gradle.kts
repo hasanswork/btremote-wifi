@@ -12,7 +12,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.atharok.btremote"
+        applicationId = "app.airtv.btremote"
         minSdk = 28
         targetSdk = 37
         versionCode = 28

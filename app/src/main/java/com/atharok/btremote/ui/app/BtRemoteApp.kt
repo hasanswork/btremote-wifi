@@ -1,5 +1,6 @@
 package com.atharok.btremote.ui.app
 
+import com.atharok.btremote.ui.views.WifiPairDialog
 import android.bluetooth.BluetoothHidDevice
 import android.content.Context
 import androidx.compose.foundation.layout.WindowInsets
@@ -233,6 +234,8 @@ fun BtRemoteApp(
                     },
                     modifier = Modifier.windowInsetsPadding(WindowInsets.displayCutout.exclude(WindowInsets.systemBars))
                 )
+
+                WifiPairDialog()
 
                 // ---- Lifecycle ----
 

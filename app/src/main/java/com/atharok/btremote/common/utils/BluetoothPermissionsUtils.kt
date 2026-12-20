@@ -6,42 +6,15 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.ActivityCompat
 
+// The Wi-Fi link needs no Bluetooth permission: only the (optional) notification permission is asked.
 val bluetoothConnectPermissions: Array<String> by lazy {
-    when {
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> {
-            arrayOf(
-                Manifest.permission.BLUETOOTH_CONNECT,
-                Manifest.permission.POST_NOTIFICATIONS // Not mandatory
-            )
-        }
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            arrayOf(
-                Manifest.permission.BLUETOOTH_CONNECT
-            )
-        }
-        else -> {
-            arrayOf(
-                Manifest.permission.BLUETOOTH,
-                Manifest.permission.BLUETOOTH_ADMIN
-            )
-        }
-    }
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+        arrayOf(Manifest.permission.POST_NOTIFICATIONS) // Not mandatory
+    else
+        arrayOf()
 }
 
-val bluetoothScanPermissions: Array<String> by lazy {
-    when {
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            arrayOf(
-                Manifest.permission.BLUETOOTH_SCAN
-            )
-        }
-        else -> {
-            arrayOf(
-                Manifest.permission.ACCESS_FINE_LOCATION
-            )
-        }
-    }
-}
+val bluetoothScanPermissions: Array<String> by lazy { arrayOf() }
 
 fun arePermissionsGranted(context: Context, permissions: Array<String>): Boolean {
     return permissions.all {

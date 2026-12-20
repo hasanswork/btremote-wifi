@@ -1,5 +1,7 @@
 package com.atharok.btremote.common.injections
 
+import com.atharok.btremote.data.repositories.WifiRepositoryImpl
+import com.atharok.btremote.data.wifi.WifiRemoteCore
 import android.bluetooth.BluetoothHidDevice
 import android.bluetooth.BluetoothHidDeviceAppSdpSettings
 import android.bluetooth.BluetoothManager
@@ -248,12 +250,11 @@ private val repositoryModule: Module = module {
         )
     }
 
+    // Wi-Fi link to the TV in place of the Bluetooth HID profile.
     single<BluetoothRepository> {
-        BluetoothRepositoryImpl(
-            bluetoothStatus = get<BluetoothStatus>(),
-            bluetoothScanner = get<BluetoothScanner>(),
-            bluetoothLocalData = get<BluetoothLocalData>(),
-            bluetoothHidCore = get<BluetoothHidCore>()
+        WifiRepositoryImpl(
+            context = androidContext(),
+            core = get<WifiRemoteCore>()
         )
     }
 
@@ -300,6 +301,11 @@ private val dataModule: Module = module {
         )
     }
 
+    single {
+        WifiRemoteCore(
+            context = androidContext()
+        )
+    }
     single {
         SettingsDataStore(
             context = androidContext()

@@ -1,3 +1,17 @@
+> **This is a modified fork: "BT Remote over Wi-Fi".**
+> It is [BtRemote by Atharok](https://gitlab.com/Atharok/BtRemote) (GPL-3.0) with the Bluetooth HID link replaced by a Wi-Fi link.
+> The screens, buttons and settings are the original ones. Instead of acting as a Bluetooth keyboard and mouse, the app talks
+> over the local network to the **Air TV Receiver** app running on an Android TV box
+> ([hasanswork/airtv-remote](https://github.com/hasanswork/airtv-remote)), which does not drop the connection the way Bluetooth does.
+>
+> - Changed 2026-12-21. New code: `app/src/main/java/com/atharok/btremote/data/wifi/WifiRemoteCore.kt`,
+>   `data/repositories/WifiRepositoryImpl.kt`, `ui/views/WifiPairDialog.kt`; small edits in `Modules.kt`,
+>   `BluetoothPermissionsUtils.kt`, `System.kt`, `BtRemoteApp.kt`, the manifest and `app/build.gradle.kts`.
+> - Application id is `app.airtv.btremote`, so it installs beside the original app, not over it.
+> - Use: install Air TV Receiver on the TV, open this app, tap the Bluetooth icon > "Pairing a device", pick the TV and
+>   type the code the TV shows (once). Phone and TV must be on the same network.
+> - This fork is not made or supported by the original author. Licence: GPL-3.0, same as the original.
+
 <div align="center"><img src="assets/icon_round.png" width="192" /></div>
 
 ## <div align="center">BT Remote</div>

@@ -61,13 +61,5 @@ fun CheckBluetoothStateChanged(
     isBluetoothEnabled: Boolean,
     onBluetoothEnabledChanged: (Boolean) -> Unit
 ) {
-    SystemBroadcastReceiver(systemAction = BluetoothAdapter.ACTION_STATE_CHANGED) { intent ->
-        if(intent?.action == BluetoothAdapter.ACTION_STATE_CHANGED) {
-            val state = intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, BluetoothAdapter.ERROR)
-            (state == BluetoothAdapter.STATE_ON).let {
-                if(isBluetoothEnabled != it)
-                    onBluetoothEnabledChanged(it)
-            }
-        }
-    }
+    // Nothing to watch: the Wi-Fi link does not depend on the Bluetooth switch.
 }
