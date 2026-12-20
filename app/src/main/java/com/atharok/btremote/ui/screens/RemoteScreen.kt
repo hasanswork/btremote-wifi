@@ -1,5 +1,6 @@
 package com.atharok.btremote.ui.screens
 
+import com.atharok.btremote.ui.views.WifiLinkDot
 import android.bluetooth.BluetoothHidDevice
 import android.content.Context
 import android.content.res.Configuration
@@ -119,6 +120,7 @@ fun RemoteScreen(
         deviceName = bluetoothDeviceHidConnectionState.deviceName,
         isLandscapeMode = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE,
         topBarActions = {
+            WifiLinkDot()
             TopBarActions(
                 navigateToSettings = navigateToSettings,
                 disconnectDevice = {

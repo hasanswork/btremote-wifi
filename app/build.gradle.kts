@@ -15,7 +15,7 @@ android {
         applicationId = "app.airtv.btremote"
         minSdk = 28
         targetSdk = 37
-        versionCode = 29
+        versionCode = 30
         versionName = "1.14.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

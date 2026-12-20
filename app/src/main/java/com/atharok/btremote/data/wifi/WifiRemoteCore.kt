@@ -67,6 +67,10 @@ class WifiRemoteCore(private val context: Context) {
     private val _pairRequest = MutableStateFlow<PairRequest?>(null)
     val pairRequest: StateFlow<PairRequest?> = _pairRequest
 
+    /** True while the TV is actually answering; false while the link is (re)connecting. */
+    private val _online = MutableStateFlow(false)
+    val online: StateFlow<Boolean> = _online
+
     @Volatile private var link: Link? = null
     @Volatile private var scanning = false
 
@@ -174,11 +178,17 @@ class WifiRemoteCore(private val context: Context) {
     fun start(autoConnectAddress: String) {
         _serviceRunning.value = true
         _registered.value = true
-        if (isMacAddress(autoConnectAddress)) connect(autoConnectAddress)
+        // Go straight back to the TV used last time (or the one chosen for auto-connect).
+        // "" = never set (use the paired TV), "-" = the user disconnected on purpose.
+        val last = (prefs.getString("last", "") ?: "").ifEmpty { synchronized(saved) { saved.keys.firstOrNull() } ?: "" }
+        when {
+            isMacAddress(autoConnectAddress) -> connect(autoConnectAddress)
+            isMacAddress(last) && synchronized(saved) { saved.containsKey(last) } -> connect(last)
+        }
     }
 
     fun stop() {
-        disconnect()
+        closeLink() // keeps the remembered TV, so the next start goes back to it
         _registered.value = false
         _serviceRunning.value = false
     }
@@ -188,14 +198,25 @@ class WifiRemoteCore(private val context: Context) {
         val tv = synchronized(saved) { saved[mac] } ?: found[mac] ?: return false
         link?.close()
         _pairRequest.value = null
-        _state.value = DeviceHidConnectionState(BluetoothProfile.STATE_CONNECTING, tv.name)
-        link = Link(mac, tv).also { it.start() }
+        _online.value = false
+        // A TV that is already paired opens the remote at once; the link then comes up behind it
+        // and keeps retrying, with the "connected" mark showing its real state.
+        val known = tv.token.isNotEmpty()
+        _state.value = DeviceHidConnectionState(if (known) BluetoothProfile.STATE_CONNECTED else BluetoothProfile.STATE_CONNECTING, tv.name)
+        link = Link(mac, tv, known).also { it.start() }
         return true
     }
 
-    @Synchronized fun disconnect(): Boolean {
+    /** The user chose to leave this TV: do not jump back to it by itself. */
+    fun disconnect(): Boolean {
+        prefs.edit().putString("last", "-").apply()
+        return closeLink()
+    }
+
+    @Synchronized private fun closeLink(): Boolean {
         link?.close()
         link = null
+        _online.value = false
         keys.post { release(0); release(1) }
         _pairRequest.value = null
         _state.value = DeviceHidConnectionState()
@@ -207,7 +228,7 @@ class WifiRemoteCore(private val context: Context) {
         link?.send("CODE ${code.filter { it.isDigit() }}")
     }
 
-    private inner class Link(private val mac: String, private var tv: Tv) : Thread("wifi-link") {
+    private inner class Link(private val mac: String, private var tv: Tv, private val persistent: Boolean) : Thread("wifi-link") {
         @Volatile private var open = true
         @Volatile private var socket: Socket? = null
         private val queue = LinkedBlockingQueue<Pair<Long, String>>()
@@ -225,6 +246,7 @@ class WifiRemoteCore(private val context: Context) {
                 if (link === this) {
                     link = null
                     _pairRequest.value = null
+                    _online.value = false
                     _state.value = DeviceHidConnectionState()
                 }
             }
@@ -244,23 +266,26 @@ class WifiRemoteCore(private val context: Context) {
                     // The TV may have a new address: look for it by its id.
                     if (failures % 2 == 0) discover(600).firstOrNull { it.id == tv.id }?.let { remember(tv.copy(host = it.host, port = it.port)) }
                     // Counted in attempts, not seconds, so a sleeping phone does not give up on wake.
-                    if (failures >= (if (everConnected) 12 else 4)) { giveUp(); return }
-                    try { sleep(300) } catch (_: InterruptedException) {}
+                    // A paired TV is retried for as long as the remote is open; a new one gives up quickly.
+                    if (!persistent && !everConnected && failures >= 4) { giveUp(); return }
+                    try { sleep(minOf(300L * failures, 2500L)) } catch (_: InterruptedException) {}
                     continue
                 }
                 socket = s
                 val authed = try { session(s) } catch (_: Exception) { false } finally { try { s.close() } catch (_: Exception) {} }
                 socket = null
+                if (link === this) _online.value = false
                 if (!open) return
                 if (authed) { everConnected = true; failures = 0 }
-                else if (++failures >= 4) { giveUp(); return }
+                else if (++failures >= 4 && !(persistent && tv.token.isNotEmpty())) { giveUp(); return }
                 try { sleep(150) } catch (_: InterruptedException) {}
             }
         }
 
         private fun remember(t: Tv) {
             tv = t
-            if (t.token.isNotEmpty()) { synchronized(saved) { saved[mac] = t }; persist() }
+            val known = synchronized(saved) { saved.containsKey(mac) }
+            if (t.token.isNotEmpty() || known) { synchronized(saved) { saved[mac] = t }; persist() }
         }
 
         /** Runs one connection. Returns true if the TV accepted this phone. */
@@ -301,10 +326,11 @@ class WifiRemoteCore(private val context: Context) {
                             authed = true
                             s.soTimeout = 9000
                             _pairRequest.value = null
+                            if (open) { _online.value = true; prefs.edit().putString("last", mac).apply() }
                             val now = DeviceHidConnectionState(BluetoothProfile.STATE_CONNECTED, tv.name)
                             if (open && _state.value != now) _state.value = now
                         }
-                        "PAIR" -> { s.soTimeout = 120_000; _pairRequest.value = PairRequest(tv.name, false) }
+                        "PAIR" -> { s.soTimeout = 120_000; remember(tv.copy(token = "")); _pairRequest.value = PairRequest(tv.name, false) }
                         "NO" -> _pairRequest.value = PairRequest(tv.name, true)
                         "TOKEN" -> if (p.size >= 2) remember(tv.copy(token = p[1]))
                     }
