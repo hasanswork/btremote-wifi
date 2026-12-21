@@ -10,6 +10,8 @@
 > - Application id is `app.airtv.btremote`, so it installs beside the original app, not over it.
 > - Use: install Air TV Receiver on the TV, open this app, tap the Bluetooth icon > "Pairing a device", pick the TV and
 >   type the code the TV shows (once). Phone and TV must be on the same network.
+> - 2026-12-21: Air TV Receiver has been replaced by **Air Receiver** ([hasanswork/air](https://github.com/hasanswork/air)),
+>   which answers the same discovery and command lines. With it on the TV, pair this app once more.
 > - This fork is not made or supported by the original author. Licence: GPL-3.0, same as the original.
 
 <div align="center"><img src="assets/icon_round.png" width="192" /></div>
